@@ -3,7 +3,7 @@
 # for the actual A2A channel demo (that one is built into Dockerfile/the main image).
 # Same standalone-repo shape as CADS-auction-demo's/help-site's Agent.Dockerfile.
 
-FROM rust:1-slim-bookworm AS builder
+FROM rust:1.100.1-slim-bookworm@sha256:47145dcd375f5f2a29b245a79009b5a341c6001cf42e9bff5f5e5ab9f4abf16a AS builder
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates git pkg-config libssl-dev \
     && rm -rf /var/lib/apt/lists/*
@@ -43,7 +43,7 @@ RUN --mount=type=cache,id=cargo-registry-a2a-agent,target=/usr/local/cargo/regis
     cargo build --release --locked --jobs 1 \
     && cp target/release/ct-agent /tmp/ct-agent
 
-FROM debian:bookworm-slim AS runtime
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS runtime
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates \
     && rm -rf /var/lib/apt/lists/*

@@ -5,7 +5,7 @@
 # base-images discipline throughout (avoids the GLIBC cross-stage drift bug found in
 # ct-agent's own docker/Dockerfile earlier this session).
 
-FROM rust:1-slim-bookworm AS ct-agent-builder
+FROM rust:1.100.1-slim-bookworm@sha256:47145dcd375f5f2a29b245a79009b5a341c6001cf42e9bff5f5e5ab9f4abf16a AS ct-agent-builder
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git ca-certificates pkg-config libssl-dev \
     && rm -rf /var/lib/apt/lists/*
@@ -59,7 +59,7 @@ RUN --mount=type=cache,id=cargo-registry-a2a-bridge-ctagent,target=/usr/local/ca
     cargo build --release --locked --jobs 1 \
     && cp target/release/ct-agent /tmp/ct-agent
 
-FROM rust:1-slim-bookworm AS bridge-builder
+FROM rust:1.100.1-slim-bookworm@sha256:47145dcd375f5f2a29b245a79009b5a341c6001cf42e9bff5f5e5ab9f4abf16a AS bridge-builder
 WORKDIR /work
 # This host has zero swap and has frozen before under concurrent heavy builds --
 # BuildKit runs independent stages in parallel by default, which would run this
@@ -75,7 +75,7 @@ RUN --mount=type=cache,id=cargo-registry-a2a-bridge-own,target=/usr/local/cargo/
     cargo build --release --jobs 1 \
     && cp target/release/a2a-demo-bridge /tmp/a2a-demo-bridge
 
-FROM debian:bookworm-slim
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates \
     && rm -rf /var/lib/apt/lists/*
